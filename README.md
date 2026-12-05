@@ -7,12 +7,12 @@ You describe an object in plain English or Arabic (Gulf dialect). A local LLM ru
 Everything runs on your own PC. Nothing is sent to the cloud.
 
 ## Features
-
-- **Text to 3D** – describe an object and get a solid, printable model in millimeters.
+   **smat ai chat 
+- **Text to 3D** – describe an simple object and get a solid, printable model in millimeters.
 - **Self-repair loop** – failed scripts are fed back to the model with the Blender error (up to 3 attempts).
 - **Iterative editing** – keep chatting to change the current model ("make it taller", "add a hole").
-- **Image input** – attach a photo and a local vision model describes it for the 3D model builder.
-- **File input** – attach PDFs or text files and use their content in your prompt.
+- **Image input** – attach a photo and a local vision model describes it for the 3D model builder(not very strong).
+- **File input** – attach PDFs or text files and use their content in your prompt(not very strong).
 - **Auto / Chat / 3D modes** – Auto decides whether you want a model or just a conversation.
 - **Export** – download STL (for slicers), GLB (for viewers) and the generated Blender script.
 - **Interactive viewer** – rotate and zoom the model in the browser with `<model-viewer>`.
