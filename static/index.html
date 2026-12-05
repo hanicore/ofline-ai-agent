@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hani 3D Studio</title>
+  <style>
+    :root {
+      --ink: #17191d;
+      --muted: #737781;
+      --line: rgba(20, 25, 35, .08);
+      --panel: rgba(255,255,255,.82);
+      --soft: #f7f7fa;
+      --accent: #5d66f6;
+      --accent-2: #8d86ff;
+      --shadow: 0 22px 60px rgba(85, 88, 123, .12), 0 3px 12px rgba(35, 38, 55, .04);
+    }
+
+    body.dark {
+      --ink: #f2f3f7;
+      --muted: #a6aab6;
+      --line: rgba(255,255,255,.11);
+      --panel: rgba(25,27,34,.88);
+      --soft: #20222b;
+      --shadow: 0 24px 70px rgba(0,0,0,.35), 0 3px 14px rgba(0,0,0,.2);
+      background:
+        radial-gradient(circle at 50% 20%, rgba(65,69,105,.28) 0 14%, transparent 42%),
+        linear-gradient(135deg, #11131a 0%, #1a1b24 52%, #151522 100%);
+    }
+
+    body.dark .icon-btn, body.dark .new-chat, body.dark .share-btn { color: #e8e9ef; }
+    body.dark .icon-btn:hover, body.dark .new-chat:hover, body.dark .share-btn:hover,
+    body.dark .card, body.dark .composer { background: rgba(255,255,255,.055); }
+    body.dark .brand-mark { background: linear-gradient(145deg, #2c2e39, #20222b); border-color: rgba(255,255,255,.14); }
+    body.dark h1 span, body.dark .subtitle, body.dark .card p, body.dark .status { color: #a6aab6; }
+    body.dark .card { border-color: rgba(255,255,255,.1); }
+    body.dark .card:hover { background: rgba(255,255,255,.1); box-shadow: 0 12px 28px rgba(0,0,0,.24); }
+    body.dark .card-icon, body.dark .card h2 { color: #f0f1f5; }
+    body.dark .card button, body.dark .send { background: #30333e !important; color: #f0f1f5; }
+    body.dark input { color: #f2f3f7; }
+    body.dark input::placeholder { color: #999daa; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 50% 22%, rgba(255,255,255,.95) 0 16%, transparent 42%),
+        linear-gradient(135deg, #eef0f7 0%, #f8f8fb 50%, #eeedf8 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      transition: background .25s ease, color .25s ease;
+    }
+
+    .app {
+      width: 100%;
+      min-height: calc(100vh - 48px);
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,.95);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 26px;
+    }
+
+    .left-tools, .right-tools { display: flex; align-items: center; gap: 10px; }
+    button { font: inherit; cursor: pointer; }
+    .icon-btn, .new-chat, .share-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #30333a;
+      height: 42px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      transition: .2s ease;
+    }
+    .icon-btn { width: 42px; justify-content: center; padding: 0; font-size: 22px; }
+    .icon-btn:hover, .new-chat:hover, .share-btn:hover { background: #fff; border-color: var(--line); }
+    .new-chat, .share-btn { font-size: 14px; }
+    .new-chat::before { content: "+"; font-size: 19px; line-height: 0; font-weight: 300; }
+    .share-btn::before { content: "⇧"; font-size: 16px; }
+    .theme-btn svg { width: 23px; height: 23px; display: block; }
+    .theme-btn .theme-sun-rays { stroke: currentColor; }
+    .theme-btn .theme-moon { fill: currentColor; }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 15px 32px 48px;
+    }
+
+    h1 { font-size: clamp(25px, 3vw, 31px); letter-spacing: -.8px; margin: 0 0 7px; font-weight: 650; }
+    h1 span { font-weight: 430; color: #555961; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      width: min(100%, 650px);
+      margin-top: 28px;
+    }
+    .card {
+      min-height: 157px;
+      border: 1px solid rgba(24,29,40,.07);
+      border-radius: 13px;
+      padding: 17px 13px 12px;
+      background: rgba(255,255,255,.55);
+      box-shadow: 0 8px 20px rgba(60,60,90,.035);
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      display: flex; flex-direction: column;
+    }
+    .card:hover { transform: translateY(-3px); background: #fff; box-shadow: 0 12px 28px rgba(60,60,90,.1); }
+    .card-icon { font-size: 21px; height: 29px; color: #272a32; }
+    .card h2 { font-size: 13px; margin: 5px 0 8px; font-weight: 650; }
+    .card p { font-size: 10.5px; line-height: 1.45; color: #777a82; margin: 0; flex: 1; }
+    .card button {
+      border: 0; border-radius: 20px; background: #fff; color: #30333a;
+      height: 36px; margin-top: 12px; font-size: 12px; font-weight: 550;
+      box-shadow: 0 2px 8px rgba(30,30,50,.05);
+    }
+    .card button:hover { color: var(--accent); }
+
+    .composer {
+      width: min(100%, 650px);
+      height: 54px;
+      margin-top: 64px;
+      padding: 5px 8px 5px 15px;
+      border: 1px solid rgba(30, 35, 50, .10);
+      border-radius: 24px;
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 8px 21px rgba(60,60,90,.06);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .composer button { border: 0; background: transparent; color: #7b7e87; }
+    .attach { font-size: 19px; font-weight: 300; }
+    .history { font-size: 16px; }
+    input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--ink); min-width: 0; }
+    input::placeholder { color: #80838b; }
+    .send { width: 40px; height: 40px; border-radius: 50%; background: #fff !important; box-shadow: 0 2px 8px rgba(40,40,60,.09); font-size: 21px; }
+    .send:hover { color: var(--accent) !important; transform: translateY(-1px); }
+
+    .status { min-height: 20px; margin-top: 12px; color: #777a82; font-size: 11px; opacity: 0; transition: opacity .2s; }
+    .status.show { opacity: 1; }
+
+    @media (max-width: 650px) {
+      body { padding: 14px; }
+      .app { min-height: calc(100vh - 28px); border-radius: 14px; }
+      header { padding: 0 14px; }
+      main { padding: 22px 17px 32px; justify-content: center; }
+      .cards { grid-template-columns: 1fr; max-width: 340px; margin-top: 25px; }
+      .card { min-height: 120px; }
+      .composer { margin-top: 38px; }
+      .subtitle { text-align: center; }
+      .share-btn { padding-right: 0; }
+    }
+
+    /* ---- Icon & size refinements ---- */
+    .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none; }
+    .new-chat::before, .share-btn::before { content: none; }
+    header { height: 80px; }
+    .icon-btn { width: 46px; height: 46px; border-radius: 12px; }
+    .new-chat, .share-btn { height: 46px; padding: 0 18px; gap: 9px; font-size: 15px; font-weight: 550; }
+    .new-chat .ico, .share-btn .ico { width: 20px; height: 20px; }
+    .theme-btn svg { width: 24px; height: 24px; }
+
+    h1 { font-size: clamp(28px, 3.4vw, 36px); }
+    .subtitle { font-size: 15px; }
+    .cards { width: min(100%, 780px); gap: 18px; margin-top: 32px; }
+    .card { min-height: 205px; padding: 20px 18px 16px; border-radius: 16px; }
+    .card-icon { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(145deg, rgba(93,102,246,.15), rgba(141,134,255,.10)); color: var(--accent); }
+    .card-icon .ico { width: 27px; height: 27px; stroke-width: 1.7; }
+    .card h2 { font-size: 16px; margin: 14px 0 6px; }
+    .card p { font-size: 13px; line-height: 1.5; }
+    .card button { height: 42px; font-size: 13.5px; }
+
+    .composer { width: min(100%, 780px); height: 64px; margin-top: 56px; padding: 6px 10px 6px 12px; gap: 6px; border-radius: 30px; }
+    .composer .tool { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; padding: 0; font-size: 0; }
+    .composer .tool:hover { background: rgba(93,102,246,.09); color: var(--accent); }
+    .composer .tool .ico { width: 22px; height: 22px; }
+    input { font-size: 16px; }
+    .send { width: 46px; height: 46px; display: grid; place-items: center; padding: 0; font-size: 0; }
+    .send .ico { width: 22px; height: 22px; stroke-width: 2.2; }
+    .status { font-size: 12.5px; }
+
+    body.dark .card-icon { color: #aeb2ff; background: rgba(141,134,255,.16); }
+    body.dark .composer .tool:hover { background: rgba(255,255,255,.08); color: #fff; }
+
+    @media (max-width: 650px) {
+      header { height: 72px; }
+      .cards { max-width: 400px; }
+      .card { min-height: 150px; }
+      .composer { margin-top: 38px; }
+      .new-chat { padding: 0 12px; }
+    }
+
+    /* ---- Agent chat ---- */
+    .welcome { display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .chat { display: none; }
+    .chatting .welcome { display: none; }
+    .chatting .app { height: calc(100vh - 48px); }
+    .chatting main { justify-content: flex-start; padding-top: 6px; padding-bottom: 24px; min-height: 0; overflow: hidden; }
+    .chatting .chat { display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; overflow-y: auto; width: min(100%, 780px); padding: 6px 4px 16px; }
+    .chatting .composer { margin-top: 8px; flex: none; }
+    .msg-user { align-self: flex-end; max-width: 80%; background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 18px 18px 4px 18px; font-size: 15px; white-space: pre-wrap; }
+    .msg-agent { align-self: stretch; background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; font-size: 14px; line-height: 1.55; }
+    .step { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+    .step::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+    .step.warn { color: #c2410c; white-space: pre-wrap; align-items: flex-start; }
+    .step.warn::before { background: #ea580c; margin-top: 6px; }
+    .step.err { color: #dc2626; }
+    .plan { margin: 8px 0; font-size: 15px; }
+    details { margin: 8px 0; }
+    summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+    pre { margin: 8px 0 0; padding: 12px; border-radius: 10px; background: rgba(0,0,0,.06); overflow: auto; font-size: 12px; max-height: 260px; }
+    body.dark pre { background: rgba(0,0,0,.3); }
+    .result img { width: 100%; border-radius: 12px; margin-top: 10px; border: 1px solid var(--line); background: #eee; }
+    .files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+    .files a, .files button { text-decoration: none; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 7px 14px; font-size: 13px; font-weight: 550; }
+    .files a:hover, .files button:hover { color: var(--accent); }
+    .files .meta { color: var(--muted); font-size: 12px; }
+    .proj { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .proj:last-child { border: 0; }
+    @media (max-width: 650px) { .chatting .app { height: calc(100vh - 28px); } }
+    .modes { display: flex; gap: 6px; margin-top: 40px; padding: 4px; border-radius: 20px; background: var(--soft); border: 1px solid var(--line); }
+    .modes button { border: 0; background: transparent; color: var(--muted); border-radius: 16px; padding: 6px 16px; font-size: 13px; font-weight: 550; }
+    .modes button.on { background: var(--accent); color: #fff; }
+    .modes + .composer { margin-top: 10px; }
+    .chatting .modes { margin-top: 4px; flex: none; }
+    .answer { white-space: pre-wrap; font-size: 15px; }
+    .answer code { background: rgba(0,0,0,.08); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+    .answer pre { white-space: pre; }
+  
+    .viewbtn { border: 1px solid var(--line); background: var(--soft); color: var(--ink); border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 600; }
+    .viewbtn:hover { color: var(--accent); }
+.chips { display: none; flex-wrap: wrap; gap: 6px; width: min(100%, 650px); margin-top: 10px; }
+    .chips.on { display: flex; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); border-radius: 14px; padding: 4px 6px 4px 10px; font-size: 12px; max-width: 240px; }
+    .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chip b { cursor: pointer; font-weight: 400; color: var(--muted); padding: 0 4px; }
+    .inline3d { display: block; width: 100%; height: 320px; border-radius: 12px; background: radial-gradient(circle at 50% 35%, var(--soft), transparent 85%); --poster-color: transparent; }
+    @media (max-width: 650px) { .inline3d { height: 260px; } }
+    .v3d { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(10,12,20,.55); backdrop-filter: blur(6px); padding: 24px; }
+    .v3d.open { display: flex; }
+    .v3d-box { width: min(100%, 980px); height: min(86vh, 720px); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+    .v3d-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink); }
+    .v3d-bar .tools { display: flex; gap: 8px; align-items: center; }
+    .v3d-bar a, .v3d-bar button { border: 1px solid var(--line); background: var(--soft); color: var(--ink); border-radius: 9px; padding: 6px 11px; font-size: 12px; text-decoration: none; }
+    .v3d-bar a:hover, .v3d-bar button:hover { color: var(--accent); }
+    .v3d model-viewer { flex: 1; width: 100%; min-height: 0; background: radial-gradient(circle at 50% 35%, var(--soft), transparent 80%); --poster-color: transparent; }
+    .v3d-hint { text-align: center; font-size: 11px; color: var(--muted); padding: 6px 0 9px; }
+</style>
+  <script type="module" src="/model-viewer.min.js"></script>
+</head>
+<body>
+  <section class="app" aria-label="Hani 3D Studio">
+    <header>
+      <div class="left-tools">
+        <button class="icon-btn" aria-label="Search" title="Search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></button>
+        <button class="new-chat" id="newChat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New Chat</button>
+      </div>
+      <div class="right-tools">
+        <button class="icon-btn theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="theme-moon" cx="12" cy="12" r="7.2"></circle>
+            <circle cx="15.2" cy="9" r="5.8" fill="var(--panel)"></circle>
+            <g class="theme-sun-rays" fill="none" stroke-width="1.7" stroke-linecap="round">
+              <path d="M12 1.6v2.1M12 20.3v2.1M1.6 12h2.1M20.3 12h2.1M4.65 4.65l1.5 1.5M17.85 17.85l1.5 1.5M19.35 4.65l-1.5 1.5M6.15 17.85l-1.5 1.5"></path>
+            </g>
+          </svg>
+        </button>
+        <button class="icon-btn" aria-label="Layout" title="Layout"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></button>
+        <button class="share-btn" id="shareBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M5 12.5V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-5.5"/></svg>Share</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="welcome" id="welcome">
+      <h1>Good Morning, <span>Hani</span></h1>
+      <p class="subtitle">What would you like to create in 3D today?</p>
+
+      <div class="cards">
+        <article class="card">
+          <div class="card-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3.5H7A3.5 3.5 0 0 0 3.5 7v10A3.5 3.5 0 0 0 7 20.5h10a3.5 3.5 0 0 0 3.5-3.5v-6"/><circle cx="8.8" cy="9.2" r="1.6"/><path d="m3.5 17 4.6-4.4a2 2 0 0 1 2.8 0L16 17.5"/><path d="M17.5 3v5M15 5.5h5"/></svg></div>
+          <h2>Image to 3D</h2>
+          <p>Turn a product image into a ready-to-use 3D model with one click.</p>
+          <button data-action="image">Start Creating</button>
+        </article>
+        <article class="card">
+          <div class="card-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20 7.3v9.4L12 21.2 4 16.7V7.3z"/><path d="M12 12v9M12 12 4 7.3M12 12l8-4.7"/></svg></div>
+          <h2>Text to 3D</h2>
+          <p>Describe your idea and generate a detailed three-dimensional object.</p>
+          <button data-prompt="Create a 3D model from this description: ">Write a Prompt</button>
+        </article>
+        <article class="card">
+          <div class="card-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.4a2 2 0 0 1 1.6.8l1 1.4a2 2 0 0 0 1.6.8H18a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5z"/></svg></div>
+          <h2>My 3D Projects</h2>
+          <p>Review your latest creations, files, and exported model formats.</p>
+          <button data-action="projects">View Projects</button>
+        </article>
+      </div>
+
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="modes" id="modes" role="group" aria-label="Mode">
+        <button type="button" data-mode="auto" class="on">Auto</button>
+        <button type="button" data-mode="chat">Chat</button>
+        <button type="button" data-mode="3d">3D</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <input type="file" id="file" hidden multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.py,.csv,.json">
+      <form class="composer" id="composer">
+        <button class="attach tool" type="button" aria-label="Attach file" title="Attach file"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m20 11.2-8.3 8.3a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 5 5l-8.7 8.7a1.8 1.8 0 0 1-2.5-2.5l8-8"/></svg></button>
+        <button class="history tool" type="button" aria-label="History" title="History"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+        <input id="prompt" autocomplete="off" placeholder="Ask anything or describe a 3D object..." dir="auto" />
+        <button class="send" type="submit" aria-label="Send" title="Send"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg></button>
+      </form>
+      <div class="status" id="status" role="status"></div>
+    </main>
+  </section>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const input = $('prompt'), form = $('composer'), status = $('status'), chat = $('chat'), themeBtn = $('themeBtn');
+    let projectId = null, busy = false, timer;
+
+    try { if (localStorage.getItem('hani-theme') === 'dark') document.body.classList.add('dark'); } catch {}
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const dark = document.body.classList.contains('dark');
+      try { localStorage.setItem('hani-theme', dark ? 'dark' : 'light'); } catch {}
+      showStatus(dark ? 'Dark mode enabled.' : 'Light mode enabled.');
+    });
+
+    function showStatus(m) {
+      status.textContent = m; status.classList.add('show');
+      clearTimeout(timer); timer = setTimeout(() => status.classList.remove('show'), 3500);
+    }
+    const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const scrollDown = () => { chat.scrollTop = chat.scrollHeight; };
+    const el = (cls, html) => { const d = document.createElement('div'); d.className = cls; if (html) d.innerHTML = html; return d; };
+
+    function addUser(text) {
+      document.body.classList.add('chatting');
+      const d = el('msg-user'); d.dir = 'auto'; d.textContent = text; chat.append(d); scrollDown();
+    }
+    function addAgent() { const d = el('msg-agent'); chat.append(d); return d; }
+
+    let mode = 'auto'; const hist = [];
+    document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    function setMode(m) {
+      mode = m;
+      document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x.dataset.mode === m));
+    }
+    function md(t) {
+      return t.split('```').map((p, i) => {
+        if (i % 2) { const n = p.indexOf('\n'); return '<pre>' + esc(n >= 0 ? p.slice(n + 1) : p) + '</pre>'; }
+        return esc(p).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+      }).join('');
+    }
+
+    async function send(text) {
+      if (busy) return;
+      busy = true; const sent = attached.splice(0); renderChips();
+      addUser(text + (sent.length ? '\n📎 ' + sent.map(f => f.name).join(', ') : ''));
+      const box = addAgent();
+      let answer = '', built = '', textEl = null;
+      const step = (txt, cls = '') => { const s = el('step ' + cls); s.textContent = txt; box.append(s); scrollDown(); };
+      try {
+        const res = await fetch('/api/chat', { method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ prompt: text, project_id: projectId, mode, history: hist.slice(-20), files: sent }) });
+        const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+        while (true) {
+          const { done, value } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf('\n\n')) >= 0) {
+            const e = JSON.parse(buf.slice(6, i)); buf = buf.slice(i + 2);
+            if (e.type === 'mode') box.innerHTML = '';
+            else if (e.type === 'token') {
+              if (!textEl) { textEl = el('answer'); textEl.dir = 'auto'; box.append(textEl); }
+              answer += e.text; textEl.innerHTML = md(answer);
+            }
+            else if (e.type === 'status') step(e.text);
+            else if (e.type === 'warn') step(e.text, 'warn');
+            else if (e.type === 'error') step(e.text, 'err');
+            else if (e.type === 'plan') { const p = el('plan'); p.dir = 'auto'; p.textContent = e.text; box.append(p); built = e.text; }
+            else if (e.type === 'code') box.append(el('', '<details><summary>View Blender script</summary><pre>' + esc(e.text) + '</pre></details>'));
+            else if (e.type === 'result') {
+              projectId = e.project_id; built = 'Built a 3D model (' + e.size + '). ' + built;
+              const b = '/files/' + e.project_id + '/', t = '?t=' + Date.now();
+              box.append(el('result', `<model-viewer class="inline3d" src="${b}model.glb${t}" poster="${b}preview.png${t}" camera-controls auto-rotate interaction-policy="allow-when-focused" shadow-intensity="1" exposure="1.1" environment-image="neutral" interaction-prompt="none"></model-viewer><div class="files"><button type="button" class="viewbtn" data-glb="${b}model.glb${t}">⤢ Enlarge</button>
+                <a href="${b}model.stl${t}" download>STL</a><a href="${b}model.glb${t}" download>GLB</a>
+                <a href="${b}script.py${t}" download>Script</a><span class="meta">${e.size} · ${e.verts} vertices · ask me to change it</span></div>`));
+            }
+            scrollDown();
+          }
+        }
+      } catch { step('Cannot reach the local server. Start it with start.bat.', 'err'); }
+      const reply = answer || built;
+      if (reply) hist.push({ role: 'user', content: text }, { role: 'assistant', content: reply });
+      busy = false; input.focus();
+    }
+
+    const v3d = el('v3d');
+    v3d.innerHTML = `<div class="v3d-box"><div class="v3d-bar"><span>3D View (enlarged)</span><span class="tools">
+      <button type="button" id="v3dRot">Auto-rotate</button><a id="v3dStl" download>STL</a><a id="v3dGlb" download>GLB</a><button type="button" id="v3dClose">Close ✕</button></span></div>
+      <model-viewer id="v3dMv" camera-controls auto-rotate shadow-intensity="1" exposure="1.1" environment-image="neutral" interaction-prompt="none"></model-viewer>
+      <div class="v3d-hint">Drag to rotate · scroll to zoom · right-drag to pan</div></div>`;
+    document.body.append(v3d);
+    const mv = $('v3dMv');
+    function openViewer(glb) {
+      mv.src = glb; $('v3dGlb').href = glb; $('v3dStl').href = glb.replace('model.glb', 'model.stl');
+      mv.setAttribute('auto-rotate', ''); v3d.classList.add('open');
+    }
+    const closeViewer = () => v3d.classList.remove('open');
+    $('v3dClose').onclick = closeViewer;
+    $('v3dRot').onclick = () => mv.hasAttribute('auto-rotate') ? mv.removeAttribute('auto-rotate') : mv.setAttribute('auto-rotate', '');
+    v3d.addEventListener('click', e => { if (e.target === v3d) closeViewer(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeViewer(); });
+    chat.addEventListener('click', e => { const t = e.target.closest('[data-glb]'); if (t) openViewer(t.dataset.glb); });
+
+    const attached = [], chips = $('chips'), fileIn = $('file');
+    function renderChips() {
+      chips.innerHTML = ''; chips.classList.toggle('on', attached.length > 0);
+      attached.forEach((f, i) => { const c = el('chip'); c.innerHTML = '<span>📎 ' + esc(f.name) + '</span><b title="Remove">✕</b>'; c.querySelector('b').onclick = () => { attached.splice(i, 1); renderChips(); }; chips.append(c); });
+    }
+    document.querySelector('.attach').addEventListener('click', () => fileIn.click());
+    fileIn.addEventListener('change', () => {
+      [...fileIn.files].slice(0, 4).forEach(f => {
+        if (f.size > 15 * 1024 * 1024) { showStatus(f.name + ' is larger than 15 MB.'); return; }
+        const r = new FileReader();
+        r.onload = () => { attached.push({ name: f.name, data: String(r.result).split(',')[1] || '' }); renderChips(); };
+        r.readAsDataURL(f);
+      });
+      fileIn.value = '';
+    });
+
+    async function showProjects() {
+      document.body.classList.add('chatting');
+      const box = addAgent();
+      try {
+        const list = await (await fetch('/api/projects')).json();
+        box.innerHTML = list.length ? '' : 'No projects yet. Describe your first model below.';
+        list.forEach(p => {
+          const r = el('proj', `<span dir="auto">${esc(p.prompt)}<br><small class="meta">${esc(p.size)} mm</small></span>
+            <span class="files"><a href="/files/${p.id}/model.stl" download>STL</a><button data-id="${p.id}">Continue</button></span>`);
+          r.querySelector('button').onclick = () => { projectId = p.id; showStatus('Project loaded. Describe the change you want.'); input.focus(); };
+          box.append(r);
+        });
+      } catch { box.textContent = 'Cannot reach the local server.'; }
+    }
+
+    document.querySelectorAll('.card button').forEach(b => b.addEventListener('click', () => {
+      const a = b.dataset.action;
+      if (a === 'projects') showProjects();
+      else if (a === 'image') showStatus('Image to 3D is the next module to add.');
+      else { setMode('3d'); input.value = b.dataset.prompt; input.focus(); }
+    }));
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const v = input.value.trim(); if (!v && !attached.length) { input.focus(); return; }
+      input.value = ''; send(v || 'Read the attached file and tell me what it contains.');
+    });
+
+    $('newChat').addEventListener('click', () => {
+      if (busy) return;
+      projectId = null; hist.length = 0; chat.innerHTML = ''; input.value = '';
+      document.body.classList.remove('chatting'); input.focus();
+    });
+
+    $('shareBtn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(location.href); showStatus('Link copied to clipboard.'); }
+      catch { showStatus('Ready to share this workspace.'); }
+    });
+
+    fetch('/api/health').then(r => r.json()).then(h => {
+      if (!h.ollama) showStatus('Ollama is not running. Start it with: ollama serve');
+      else if (!h.model_installed) showStatus('Missing model. Run: ollama pull ' + h.model);
+      else if (!h.blender) showStatus('Blender not found. Install Blender 4.x.');
+    }).catch(() => {});
+  </script>
+</body>
+</html>
