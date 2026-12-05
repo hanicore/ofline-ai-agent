@@ -1,4 +1,4 @@
-# Hani 3D Studio
+# my open source ofline ai
 
 **An offline AI agent that turns a text description (or a picture) into a 3D-printable model.**
 
