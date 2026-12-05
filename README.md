@@ -8,7 +8,7 @@ Everything runs on your own PC. Nothing is sent to the cloud.
 
 ## Features
 
- - **smat ai chat 
+- **smat ai chat** – 
 - **Text to 3D** – describe an simple object and get a solid, printable model in millimeters.
 - **Self-repair loop** – failed scripts are fed back to the model with the Blender error (up to 3 attempts).
 - **Iterative editing** – keep chatting to change the current model ("make it taller", "add a hole").
